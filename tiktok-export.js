@@ -23,28 +23,28 @@
     if(r&&r.exportTimer){clearTimeout(r.exportTimer);r.exportTimer=0;}
   }
   function tick(){
-    const r=window.run;
+    const r=run;
     if(!r||r.stopping||r.paused)return;
     if(r.mode!=='record'){
       const t=window.currentTime();
-      window.position=t;
+      position=t;
       window.drawFrame(t);
       window.updateClock(t);
-      if(t>=window.buf.duration-.015){window.stop(true);return;}
-      window.raf=requestAnimationFrame(tick);
+      if(t>=buf.duration-.015){window.stop(true);return;}
+      raf=requestAnimationFrame(tick);
       return;
     }
     const fps=r.stream?.__nvsTargetFps||TARGET_FPS;
     const frameMs=1000/fps;
     const step=()=>{
-      if(window.run!==r||r.stopping||r.paused)return;
+      if(run!==r||r.stopping||r.paused)return;
       const t=window.currentTime();
-      window.position=t;
+      position=t;
       window.drawFrame(t);
       try{r.stream.__nvsFrameTrack.requestFrame();}
       catch(e){window.saveInterruptedExport(r,'Không thể gửi frame tới bộ mã hóa: '+e.message);return;}
       window.updateClock(t);
-      if(t>=window.buf.duration-.015){window.stop(true);return;}
+      if(t>=buf.duration-.015){window.stop(true);return;}
       // Schedule from the audio clock. Never render duplicate catch-up frames:
       // the next frame always represents the current musical timestamp.
       const elapsed=(window.currentTime()-r.offset)*1000;
@@ -60,12 +60,12 @@
   window.tick=tick;
   const originalPause=window.pauseExport;
   window.pauseExport=function(reason){
-    if(window.run?.mode==='record')cancel(window.run);
+    if(run?.mode==='record')cancel(run);
     return originalPause.call(this,reason);
   };
   const originalStop=window.stop;
   window.stop=function(save=false,error=''){
-    if(window.run?.mode==='record')cancel(window.run);
+    if(run?.mode==='record')cancel(run);
     return originalStop.call(this,save,error);
   };
   const originalFinish=window.finishRecording;
@@ -76,8 +76,8 @@
   const originalResume=window.resumeExport;
   window.resumeExport=async function(manual=false){
     const result=await originalResume.call(this,manual);
-    if(window.run?.mode==='record'&&!window.run.paused&&!window.run.stopping){
-      cancel(window.run);
+    if(run?.mode==='record'&&!run.paused&&!run.stopping){
+      cancel(run);
       tick();
     }
     return result;
