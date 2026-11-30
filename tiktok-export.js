@@ -73,13 +73,6 @@
     cancel(r);
     return originalFinish.call(this,r,save);
   };
-  const originalResume=window.resumeExport;
-  window.resumeExport=async function(manual=false){
-    const result=await originalResume.call(this,manual);
-    if(run?.mode==='record'&&!run.paused&&!run.stopping){
-      cancel(run);
-      tick();
-    }
-    return result;
-  };
+  // The existing resumeExport() already calls tick() after restoring audio.
+  // Do not wrap it: a second tick would start a duplicate export timer.
 })();
