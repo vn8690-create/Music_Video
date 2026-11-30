@@ -19,6 +19,8 @@ test('5.10 keeps recording frames on the audio clock and targets 30 fps', () => 
   assert.match(exporter, /window\.currentTime\(\)/);
   assert.match(exporter, /nextBoundary/);
   assert.match(exporter, /r\.exportTimer=setTimeout\(step,delay\)/);
+  assert.match(exporter, /existing resumeExport\(\) already calls tick\(\)/);
+  assert.doesNotMatch(exporter, /window\.resumeExport\s*=/);
 });
 
 test('5.10 loads the export scheduler after the existing studio code', () => {
